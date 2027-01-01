@@ -8,6 +8,7 @@ const BaseUrl: string = "http://localhost:8000/api";
 
 
 export async function FetchProducts(): Promise<StoreResponse> {
+    "use cache";
     const response = await fetch(`${BaseUrl}/products/`);
     if (!response.ok) {
         throw new Error(`HTTP error fething products. status: ${response.status}`);
@@ -23,6 +24,36 @@ export async function FetchProductDetail(productSlug: string): Promise<Product> 
     }
     const data: Product = await response.json();
     return data;
+}
+
+export async function ReviewProduct(formData: FormData) {
+    const comment = formData.get("comment");
+    const rating = formData.get("rating");
+    const product = formData.get("product");
+    const product_slug = formData.get("product_slug");
+
+    if (comment === null || rating === null || product === null) {
+        throw new Error(`HTTP error Bad request/data.`);            
+    }
+    if (!(await isAuthenticated())) {
+        throw new Error("Authentication Error");
+    }
+
+    const token = (await cookies()).get("auth_token")?.value;
+    const response = await fetch(`${BaseUrl}/review/`, {
+        method: "POST",
+        headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ comment: comment, rating: rating, product: product }),
+    });
+
+    if (!response.ok) {
+        throw new Error(`HTTP error fething product detail. status: ${response.status}`);
+    }
+
+    redirect(`/${product_slug}`);
 }
 
 export async function RegisterUser(formData: FormData) {

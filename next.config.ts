@@ -17,10 +17,15 @@ const nextConfig: NextConfig = {
   // without adding this code 
   // just add the host to the remotePatterns
   images: {
+    dangerouslyAllowLocalIP: process.env.NODE_ENV === "development",
     remotePatterns: [
-      {hostname: "upload.wikimedia.org"},
-      {hostname: "upload.nelson.org"}
-    ]
+      {
+        protocol: "http",
+        hostname: "localhost",
+        port: "8000",
+        pathname: "/media/**",
+      },
+    ],
   },
 };
 

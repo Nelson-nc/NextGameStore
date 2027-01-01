@@ -6,10 +6,9 @@
     margin: 1rem 0;
 }
 
-.product_img {
-    height: 240px;
-    width: 180px;
-    background-color:blue;
+img {
+    height: auto;
+    width: auto;
 }
 
 .filter_btn:hover {

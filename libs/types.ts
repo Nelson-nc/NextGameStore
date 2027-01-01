@@ -10,6 +10,7 @@ export type Developer = {
     id: number
     name: string
     slug: string
+    image: string
     get_products_count: number
 };
 
@@ -17,6 +18,7 @@ export type Publisher = {
     id: number
     name: string
     slug: string
+    image: string
     get_products_count: number
 };
 
@@ -35,6 +37,7 @@ export type Product = {
     price: number
     stock: number
     description: string
+    image: string
     genres: Genre[]
     developers: Developer[]
     publishers: Publisher[]

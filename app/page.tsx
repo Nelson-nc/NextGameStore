@@ -1,9 +1,9 @@
 import Link from "next/link";
+import Image from "next/image";
 import { FetchProducts } from "@/libs/actions";
 import type { Product, StoreResponse } from "@/libs/types";
 import "@/styles/Home.module.css";
 
-export const instant = false;
 
 export default async function Home() {
     let result: StoreResponse = {genres: [], developers: [],publishers: [],products: []}
@@ -27,7 +27,8 @@ export default async function Home() {
                 {products.map(product => (
                     <div key={product.id} className="product_card grid gap-2">
                         <div>
-                            <div className="product_img"></div>
+                            {/* <div className="product_img"></div> */}
+                            <Image src={product.image} alt={product.name} width={180} height={240} />
                         </div>
 
                         <div>

@@ -1,8 +1,10 @@
 import Link from "next/link";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { FetchUserCart, isAuthenticated, UpdateCart , DeleteCart } from "@/libs/actions";
 import type { Cart, CartItem } from "@/libs/types";
 import "@/styles/Cart.module.css";
+import { it } from "node:test";
 
 export const instant = false;
 
@@ -41,7 +43,9 @@ export default async function Cart() {
                     {items.length ? items.map(item => (
                         <div key={item.id} className="flex flex-row justify-between px-4">
                             <div className="flex flex-row gap-4">
-                                <div className="w-[64px] h-[64px] bg-blue-700 rounded"></div>
+                                {/* <div className="w-[64px] h-[64px] bg-blue-700 rounded"></div> */}
+                                <Image src={`http://localhost:8000${item.product.image}`} alt={item.product.name}
+                                    width={64} height={64} />
 
                                 <div className="flex flex-col gap-2 mt-1">
                                     <h2 className="text-[16px]">{item.product.name}</h2>

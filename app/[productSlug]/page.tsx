@@ -1,5 +1,7 @@
+import Image from "next/image";
 import type { Product } from "@/libs/types";
-import { FetchProductDetail, AddItemToCart } from "@/libs/actions";
+import { FetchProductDetail, AddItemToCart, ReviewProduct } from "@/libs/actions";
+
 
 export const instant = false;
 
@@ -12,6 +14,7 @@ export default async function ProductDetail({ params, }: { params: Promise<{ pro
         price: 0,
         stock: 0,
         description: "",
+        image: "",
         genres: [],
         developers: [],
         publishers: [],
@@ -28,7 +31,7 @@ export default async function ProductDetail({ params, }: { params: Promise<{ pro
         <main className="px-8 flex flex-col gap-12">
             <div className="flex flex-row gap-12">
                 <div>
-                    <div className="image_div bg-blue-700 w-[350px] h-[350px]"></div>
+                    <Image src={product.image} alt={product.name} width={350} height={350} />
                 </div>
 
                 <div className="flex flex-col gap-6">
@@ -53,6 +56,61 @@ export default async function ProductDetail({ params, }: { params: Promise<{ pro
                 <div>
                     <h2 className="text-[20px]">Description</h2>
                     <p className="text-[14px] opacity-80">{product.description}</p>
+                </div>
+            </div>
+
+            <div className="flex flex-row gap-50 my-4">
+                <div>
+                    <form action={ReviewProduct}>
+                        <div>
+                            <input type="number" name="product" defaultValue={product.id} hidden />
+                            <input type="text" name="product_slug" defaultValue={product.slug} hidden />
+                        </div>
+
+                        <div>
+                            <textarea name="comment" cols={40} rows={5} className="border-1 px-2 py-1 rounded" placeholder="Comment on the Game">
+                            </textarea>
+                        </div>
+
+                        <div>
+                            <label htmlFor="rating">Rate: </label>
+                            <select name="rating" id="rating" className="border-1 my-2">
+                                <option value={0}>0</option>
+                                <option value={1}>1</option>
+                                <option value={2}>2</option>
+                                <option value={3}>3</option>
+                                <option value={4}>4</option>
+                                <option value={5}>5</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <input type="submit" value="Post" className="bg-[#222] text-white px-10 py-2 rounded" />
+                        </div>
+                    </form>
+                </div>
+
+                <div className="w-[100%]">
+                    {product.reviews.length ? product.reviews.map(review => (
+                        <div key={review.id} className="border-1 flex flex-col gap-1 w-[100%] px-2 py-2 rounded">
+                            <div className="flex flex-row gap-2">
+                                <div className="w-[32px] h-[32px] bg-[#222] rounded-[50%]"></div>
+                                <div className="flex flex-row gap-8 justify-between">
+                                    <span className="text-[18px] font-[600] my-1">
+                                        {review.user}
+                                    </span>
+
+                                    <span className="text-[14px] opacity-70 my-2">
+                                        {review.rating}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className="text-[16px] mx-6">{review.comment}</div>
+                        </div>
+                    )) : 
+                        <p>No Review Yet. Add some</p>
+                    }
                 </div>
             </div>
         </main>
