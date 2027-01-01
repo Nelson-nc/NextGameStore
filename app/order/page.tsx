@@ -6,12 +6,17 @@ export const instant = false;
 
 export default async function Order() {
     let total = 0.0;
+
     if (!(await isAuthenticated())) {
         redirect("/auth/login");
     }
     
     const cart: Cart = await FetchUserCart();
     cart.items.forEach(item => total += item.unit_price * item.quantity);
+
+    if (cart.items.length < 1) {
+        redirect("/cart");
+    }
 
     return (
         <main className="grid gap-2 my-8 mx-auto w-[40%]">
@@ -23,7 +28,7 @@ export default async function Order() {
                         
                         <div className="flex flex-col ml-4 mt-2">
                             <label htmlFor="address">Address</label>
-                            <input type="text" name="text" id="address" 
+                            <input type="text" name="shipping_address" id="address" 
                                 className="border-1 h-10 rounded px-4 focus:outline-none" required />
                         </div>
 
@@ -40,6 +45,11 @@ export default async function Order() {
                         <div className="flex flex-col ml-4 mt-2">
                             <input type="text" name="account_no" id="account_no" 
                                 className="border-1 h-10 rounded px-4 focus:outline-none" required />
+                        </div>
+
+                        <div className="flex flex-col ml-4 mt-2">
+                            <input type="text" name="total" id="account_no" defaultValue={total}
+                                className="border-1 h-10 rounded px-4 focus:outline-none" hidden />
                         </div>
 
                         <div className="flex flex-row justify-between mt-4 ml-4">

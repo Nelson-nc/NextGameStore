@@ -1,6 +1,6 @@
 "use server";
 
-import type { StoreResponse, Product, Cart } from "./types"
+import type { StoreResponse, Product, Cart, OrderItem, OrderResponse } from "./types"
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 
@@ -218,5 +218,72 @@ export async function DeleteCart(formData: FormData) {
 }
 
 export async function PlaceOrder(formData: FormData) {
-    console.log("placed");
+    const email = formData.get("email");
+    const shipping_address = formData.get("shipping_address");
+    const account_no = formData.get("account_no");
+    const total = formData.get("total");
+
+    if (shipping_address === null || email === null || account_no === null || total === null) {
+        throw new Error(`Bad Request requires shipping_address and email`);
+    }
+
+    if (!(await isAuthenticated())) {
+        throw new Error("Authentication Error");
+    }
+
+    const token = (await cookies()).get("auth_token")?.value;
+    const response = await fetch(`${BaseUrl}/order/`, {
+        method: "POST",
+        headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email: email, shipping_address: shipping_address }),
+    });
+
+    if (!response.ok) {
+        throw new Error(`HTTP error Placing Order. status: ${response.status}`);
+    }
+
+    const order: OrderResponse = await response.json();
+
+    const response2 = await fetch(`${BaseUrl}/order/get_signature/${order.id}`, {
+        method: "POST",
+        headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json",
+        },
+    });
+
+    if (!response2.ok) {
+        throw new Error(`HTTP error Placing Order. status: ${response2.status}`);
+    }
+
+    const { X_Payment_Signature } = await response2.json();
+    console.log( X_Payment_Signature );
+
+    const response3 = await fetch(`${BaseUrl}/order/checkout/`, {
+        method: "POST",
+        headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json",
+            "X-Payment-Signature": `${X_Payment_Signature}`,
+        },
+        body: JSON.stringify({
+            event: "charge.success",
+            data: {
+                amount: total,
+                currency: "USD",
+                metadata: {
+                    order_id: order.id
+                }
+            }
+        }),
+    });
+
+    if (response3.status !== 201) {
+        throw new Error(`HTTP error Placing Order. status: ${response.status}`);
+    }
+
+    redirect("/welcome");
 }

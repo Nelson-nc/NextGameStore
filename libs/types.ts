@@ -79,3 +79,23 @@ export type LoginUserRequest = {
     username: string
     password: string
 }
+
+export type OrderItem = {
+    id: number
+    order: number
+    product: number
+    quantity: number
+    unit_price: number
+}
+
+export type OrderResponse = {
+    id: number
+    user: number
+    total_amount: number
+    payment_reference: string
+    shipping_address: string
+    email: string
+    status: string
+    items: OrderItem[]
+    created_at: string
+}
